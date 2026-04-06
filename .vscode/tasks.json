@@ -1,0 +1,193 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "last30days: Diagnose",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\last30days.cmd",
+			"args": [
+				"--diagnose"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Research Topic",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\last30days.cmd",
+			"args": [
+				"${input:last30daysTopic}",
+				"--quick",
+				"--emit=compact"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Smoke Test",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\last30days.cmd",
+			"args": [
+				"Claude Code",
+				"--quick",
+				"--search=x,hn,youtube",
+				"--emit=compact"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Web UI",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\run_web_ui.cmd",
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Stable Tests",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\run_pytest_stable.cmd",
+			"args": [
+				"-q"
+			],
+			"group": "test",
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Sync Skill",
+			"type": "shell",
+			"command": "${workspaceFolder}\\scripts\\sync.cmd",
+			"problemMatcher": []
+		},
+		{
+			"label": "last30days: Web UI Focused Tests",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Verify Professional",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Translation Verification",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Hot Topic Verification",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Suggestion UI Sanity",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Custom Picker Verification",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: Web UI Source Rollout Step 1",
+			"type": "shell",
+			"command": "${workspaceFolder}\\venv312\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests\\test_web_ui.py",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "last30days: GitHub rollout verify",
+			"type": "shell",
+			"command": "${workspaceFolder}/venv312/Scripts/python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/test_github_search.py",
+				"tests/test_web_ui.py",
+				"tests/test_render.py",
+				"tests/test_smoke.py",
+				"-q"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "last30days: Auto GitHub verify",
+			"type": "shell",
+			"command": "${workspaceFolder}/venv312/Scripts/python.exe",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/test_query_type.py",
+				"tests/test_smoke.py",
+				"-q"
+			],
+			"isBackground": false
+		}
+	],
+	"inputs": [
+		{
+			"id": "last30daysTopic",
+			"type": "promptString",
+			"description": "Topic to research with /last30days",
+			"default": "Claude Code"
+		}
+	]
+}

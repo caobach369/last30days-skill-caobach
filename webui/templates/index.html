@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>last30days Research Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">last30days</div>
+        <nav>
+          <a href="#overview" class="nav-link active">Tổng quan</a>
+          <a href="#summary" class="nav-link">Tóm tắt <span id="nav-summary-count" class="badge small secondary">0</span></a>
+          <a href="/history" class="nav-link">Lịch sử báo cáo</a>
+          <a href="#logs" class="nav-link">Nhật ký <span id="nav-job-status" class="badge small muted">idle</span></a>
+        </nav>
+        <div class="actions">
+          <button data-action="diagnose">Chẩn đoán nguồn</button>
+          <button data-action="smoke" class="ghost-button">Smoke test</button>
+          <button data-action="sync" class="ghost-button">Sync skill</button>
+          <button data-action="test" class="ghost-button">Stable tests</button>
+        </div>
+        <div class="hint">
+          Dashboard này ưu tiên đọc nhanh: nhập chủ đề, chờ job hoàn tất, rồi xem ngay bản tóm tắt song ngữ Anh - Việt ở giữa màn hình.
+        </div>
+        <div class="sidebar-note">
+          <span>Đường chạy nhanh</span>
+          <code>venv312\Scripts\python.exe app.py</code>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar" id="overview">
+          <div>
+            <h1>Bảng điều khiển last30days</h1>
+            <p>Theo dõi tín hiệu 30 ngày gần nhất với giao diện rõ ràng hơn, phù hợp để đọc log và tóm tắt trên cùng một màn hình.</p>
+          </div>
+          <div class="top-counters">
+            <div class="counter-card running">
+              <span>Đang chạy</span>
+              <strong id="stat-running">0</strong>
+            </div>
+            <div class="counter-card done">
+              <span>Hoàn tất</span>
+              <strong id="stat-completed">0</strong>
+            </div>
+            <div class="counter-card source">
+              <span>Nguồn có tín hiệu</span>
+              <strong id="stat-sources">0</strong>
+            </div>
+          </div>
+        </header>
+
+        <section class="grid two">
+          <article class="card">
+            <div class="card-header">
+              <h2>Nghiên cứu nhanh</h2>
+            </div>
+            <form class="stack-form" id="research-form">
+              <label>
+                <span>Chủ đề</span>
+                <input id="topic" type="text" value="Claude Code" placeholder="Ví dụ: GPT-5.4 coding agent">
+              </label>
+              <div class="topic-assist-row">
+                <div class="topic-picker" id="topic-picker">
+                  <span>Topic picker</span>
+                  <button type="button" id="topic-picker-toggle" class="topic-picker-toggle" aria-expanded="false" aria-controls="topic-picker-menu">
+                    <span id="topic-picker-label">Mở danh sách topic hot...</span>
+                    <span class="topic-picker-caret" aria-hidden="true">▾</span>
+                  </button>
+                  <div id="topic-picker-menu" class="topic-picker-menu" hidden>
+                    <div id="topic-picker-groups" class="topic-picker-groups">
+                      <div class="empty-state">Đang tải gợi ý...</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="topic-assist-actions">
+                  <button type="button" id="refresh-suggestions" class="ghost-button">Gợi ý hot</button>
+                </div>
+              </div>
+              <p class="topic-assist-note">Topic picker này không gọi GPT hay Gemini riêng. Nó gom từ lịch sử report gần đây, các finding điểm cao trong history và một ít starter topics mặc định khi dữ liệu còn ít. Phần dịch là dịch máy qua Google Translate.</p>
+              <div id="topic-suggestions" class="suggestion-grid empty-state">AI sẽ gợi ý các chủ đề đáng chạy từ lịch sử report và tín hiệu nóng gần đây.</div>
+              <div class="split-fields">
+                <label>
+                  <span>Nguồn</span>
+                  <input id="search" type="text" value="x,hn,youtube" placeholder="reddit,x,youtube,hn,xhs,github">
+                </label>
+                <label>
+                  <span>Số ngày</span>
+                  <input id="days" type="number" min="1" max="365" placeholder="30">
+                </label>
+              </div>
+              <div class="split-fields align-end">
+                <label class="check-row">
+                  <input id="quick" type="checkbox" checked>
+                  <span>Chế độ nhanh</span>
+                </label>
+                <label>
+                  <span>Emit mode</span>
+                  <select id="emit">
+                    <option value="compact" selected>compact</option>
+                    <option value="json">json</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="primary-action">Chạy nghiên cứu</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Trạng thái hiện tại</h2>
+              <button id="cancel-job" class="ghost-button" disabled>Hủy job</button>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-item">
+                <span>Trạng thái</span>
+                <strong id="job-status">idle</strong>
+              </div>
+              <div class="metric-item">
+                <span>Thời gian chạy</span>
+                <strong id="job-elapsed">0.00s</strong>
+              </div>
+              <div class="metric-item wide">
+                <span>Tên job</span>
+                <strong id="job-title">Chưa có job nào</strong>
+              </div>
+              <div class="metric-item">
+                <span>Mã trả về</span>
+                <strong id="job-returncode">-</strong>
+              </div>
+            </div>
+            <p class="helper-copy">Khi job research hoàn tất, khối Summary bên dưới sẽ tự hiện tóm tắt song ngữ Anh - Việt.</p>
+          </article>
+        </section>
+
+        <section class="grid two summary-row">
+          <article class="card" id="summary">
+            <div class="card-header">
+              <h2>Tóm tắt song ngữ</h2>
+              <div class="toolbar-actions">
+                <button id="copy-summary" class="ghost-button">Copy summary</button>
+                <button id="view-report" class="ghost-button">Xem report</button>
+                <button id="refresh-jobs" class="ghost-button">Làm mới</button>
+              </div>
+            </div>
+            <div id="summary-counts" class="chip-row empty-state">Chưa có summary.</div>
+            <div class="summary-columns">
+              <section class="summary-block">
+                <h3>English brief</h3>
+                <p id="summary-en" class="summary-copy">Run a research job to generate an English summary.</p>
+              </section>
+              <section class="summary-block">
+                <h3>Tóm tắt tiếng Việt</h3>
+                <p id="summary-vi" class="summary-copy">Chạy một job research để tạo bản tóm tắt tiếng Việt.</p>
+              </section>
+            </div>
+            <div id="summary-highlights" class="summary-list empty-state">Mỗi tín hiệu sẽ hiện tiêu đề gốc, bản dịch nhanh và phần đọc lướt sau khi job hoàn tất.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Lịch sử gần đây</h2>
+              <a href="/history" class="ghost-link">Xem tất cả</a>
+            </div>
+            <div id="recent-jobs" class="job-list empty-state">Chưa có job nào được chạy.</div>
+          </article>
+        </section>
+
+        <section class="grid two detail-row">
+          <article class="card report-panel">
+            <div class="card-header">
+              <h2>Report preview</h2>
+              <span class="log-tip">Đọc nhanh `report.md` ngay trong dashboard.</span>
+            </div>
+            <pre id="report-preview">Chưa có report để xem.</pre>
+          </article>
+
+          <article class="card log-panel" id="logs">
+            <div class="card-header">
+              <h2>Nhật ký chạy</h2>
+              <span class="log-tip">ANSI escape sẽ được lọc để dễ đọc hơn.</span>
+            </div>
+            <pre id="job-output">Sẵn sàng.</pre>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.LAST30DAYS_WEB_UI = { defaultPort: {{ port }} };
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

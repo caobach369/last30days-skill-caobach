@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>last30days Report History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">last30days</div>
+        <nav>
+          <a href="/" class="nav-link">Dashboard</a>
+          <a href="/history" class="nav-link active">Lịch sử báo cáo</a>
+          <a href="/#logs" class="nav-link">Nhật ký live</a>
+        </nav>
+        <div class="actions">
+          <a href="/" class="button-link">Tạo báo cáo mới</a>
+        </div>
+        <div class="hint">
+          Trang này dành cho kho báo cáo: lọc theo trạng thái, phân trang, mở lại report cũ và đọc chi tiết mà không phụ thuộc vào job đang còn trong RAM.
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar history-topbar">
+          <div>
+            <h1>Kho lịch sử báo cáo</h1>
+            <p>Quản lý danh sách report theo thời gian, có phân trang và khu xem nhanh để đội vận hành hoặc phân tích đọc lại nhiều báo cáo liên tiếp.</p>
+          </div>
+          <div class="top-counters">
+            <div class="counter-card source">
+              <span>Tổng báo cáo</span>
+              <strong id="history-total">0</strong>
+            </div>
+            <div class="counter-card done">
+              <span>Hoàn tất</span>
+              <strong id="history-completed">0</strong>
+            </div>
+            <div class="counter-card running">
+              <span>Đang xử lý</span>
+              <strong id="history-running">0</strong>
+            </div>
+            <div class="counter-card alert-card">
+              <span>Thất bại</span>
+              <strong id="history-failed">0</strong>
+            </div>
+          </div>
+        </header>
+
+        <section class="card filter-card">
+          <div class="card-header">
+            <h2>Bộ lọc lịch sử</h2>
+          </div>
+          <form id="history-filter-form" class="history-filter-grid">
+            <label>
+              <span>Tìm theo tiêu đề hoặc summary</span>
+              <input id="filter-query" type="text" placeholder="Ví dụ: Claude Code, GPT-5.4, Polymarket">
+            </label>
+            <label>
+              <span>Trạng thái</span>
+              <select id="filter-status">
+                <option value="">Tất cả</option>
+                <option value="queued">queued</option>
+                <option value="running">running</option>
+                <option value="succeeded">succeeded</option>
+                <option value="failed">failed</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+            </label>
+            <label>
+              <span>Loại tác vụ</span>
+              <select id="filter-action">
+                <option value="">Tất cả</option>
+                <option value="research">research</option>
+                <option value="diagnose">diagnose</option>
+                <option value="smoke">smoke</option>
+                <option value="sync">sync</option>
+                <option value="test">test</option>
+              </select>
+            </label>
+            <label>
+              <span>Kích thước trang</span>
+              <select id="filter-page-size">
+                <option value="8">8</option>
+                <option value="12" selected>12</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+              </select>
+            </label>
+            <div class="history-filter-actions">
+              <button type="submit" class="primary-action">Áp dụng</button>
+              <button type="button" id="filter-reset" class="ghost-button">Đặt lại</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="grid history-grid">
+          <article class="card history-list-card">
+            <div class="card-header">
+              <h2>Danh sách báo cáo</h2>
+              <span id="history-page-info" class="log-tip">Trang 1 / 1</span>
+            </div>
+            <div id="history-list" class="history-list empty-state">Chưa có báo cáo nào.</div>
+            <div class="pagination-bar">
+              <button id="history-prev" class="ghost-button">Trang trước</button>
+              <button id="history-next" class="ghost-button">Trang sau</button>
+            </div>
+          </article>
+
+          <article class="card history-detail-card">
+            <div class="card-header">
+              <h2>Chi tiết báo cáo</h2>
+              <div class="toolbar-actions">
+                <button id="history-copy-summary" class="ghost-button">Copy summary</button>
+                <button id="history-load-report" class="ghost-button">Tải report</button>
+              </div>
+            </div>
+
+            <div class="metric-grid history-detail-meta">
+              <div class="metric-item wide">
+                <span>Tiêu đề</span>
+                <strong id="detail-title">Chưa chọn báo cáo</strong>
+              </div>
+              <div class="metric-item">
+                <span>Trạng thái</span>
+                <strong id="detail-status">-</strong>
+              </div>
+              <div class="metric-item">
+                <span>Tác vụ</span>
+                <strong id="detail-action">-</strong>
+              </div>
+              <div class="metric-item">
+                <span>Thời lượng</span>
+                <strong id="detail-elapsed">0.00s</strong>
+              </div>
+              <div class="metric-item">
+                <span>Mã trả về</span>
+                <strong id="detail-returncode">-</strong>
+              </div>
+            </div>
+
+            <div id="history-summary-counts" class="chip-row empty-state">Chưa có summary.</div>
+            <div class="summary-columns">
+              <section class="summary-block">
+                <h3>English brief</h3>
+                <p id="history-summary-en" class="summary-copy">Chọn một báo cáo để xem summary.</p>
+              </section>
+              <section class="summary-block">
+                <h3>Tóm tắt tiếng Việt</h3>
+                <p id="history-summary-vi" class="summary-copy">Chọn một báo cáo để xem summary.</p>
+              </section>
+            </div>
+
+            <section class="history-findings-section">
+              <div class="card-header inner-header">
+                <h3>Phân tích chi tiết</h3>
+              </div>
+              <div id="history-findings" class="summary-list empty-state">Chưa có nội dung chi tiết.</div>
+            </section>
+
+            <section class="history-report-section">
+              <div class="card-header inner-header">
+                <h3>Report preview</h3>
+              </div>
+              <pre id="history-report-preview">Chưa có report để xem.</pre>
+            </section>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.LAST30DAYS_HISTORY = { defaultPageSize: {{ page_size }} };
+    </script>
+    <script src="{{ url_for('static', filename='history.js') }}"></script>
+  </body>
+</html>
